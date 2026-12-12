@@ -26,6 +26,8 @@ export function validate(plan) {
     if (s.action !== 'reload' && !(typeof s.selector === 'string' && s.selector.trim())) throw Error('Missing selector');
     if (s.action === 'fill' && typeof s.value !== 'string') throw Error('Missing value');
     if (s.action === 'expect' && !(typeof s.text === 'string' && s.text.trim())) throw Error('Missing text');
+    if (s.zoom!==undefined && !(Number.isFinite(s.zoom) && s.zoom>=1 && s.zoom<=2)) throw Error('Zoom must be 1 to 2');
+    if (s.holdMs!==undefined && !(Number.isInteger(s.holdMs) && s.holdMs>=250 && s.holdMs<=8000)) throw Error('Hold must be 250 to 8000 ms');
     if (s.caption != null && typeof s.caption !== 'string') throw Error('Invalid caption');
   }
   return plan;
