@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo to Demo"
+  short_description: "Record a local web app as an MP4 and a README GIF"
+  default_prompt: "Use $repo-to-demo to film one real workflow in my local web app."
