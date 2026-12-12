@@ -22,3 +22,21 @@ jobs:
       - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: npm start
       - run: test -s out/demo.mp4 && test -s out/demo.gif
+      - name: Verify media and timing
+        run: |
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -of csv=p=0 out/demo.mp4 | grep '1280,720,24/1'
+          test -s out/subtitles.srt
+          ffmpeg -v error -i out/demo.gif -f null -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repo-to-demo-sample
+          path: skills/repo-to-demo/out/
+          retention-days: 7
+      - name: Prepare public sample for README review
+        run: |
+          ffmpeg -v error -i out/demo.mp4 -vf 'fps=1/2,scale=470:-1,tile=2x3' -frames:v 1 -q:v 3 review.jpg
+          ffmpeg -v error -i out/demo.mp4 -vf 'fps=9,scale=640:-1,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none' -loop 0 review.gif
+          echo '::group::Bundled board preview'
+          base64 -w 4096 review.jpg | sed 's/^/STILL@/'
+          base64 -w 4096 review.gif | sed 's/^/MEDIA@/'
+          echo '::endgroup::'
